@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توب 10 شريمبايه</title>
+  <style>
+    :root {
+      --bg: #12091d;
+      --card: #1d1030;
+      --card-2: #26163e;
+      --accent: #7c3aed;
+      --accent-2: #10b981;
+      --text: #f5f3ff;
+      --muted: #b8aed1;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #2a1349, var(--bg) 65%);
+      color: var(--text);
+      padding: 20px 14px 40px;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"] {
+      flex: 1 1 240px;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent-2);
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+    }
+
+    button.secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    button.success {
+      background: var(--accent-2);
+      color: #06251b;
+    }
+
+    .msg {
+      margin-top: 10px;
+      min-height: 22px;
+      font-size: 0.95rem;
+      color: var(--accent-2);
+    }
+
+    .msg.err {
+      color: var(--danger);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .slot {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slot.found {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .rank {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--card-2);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .answer {
+      flex: 1;
+      font-weight: 700;
+    }
+
+    .points {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>توب 10 شريمبايه</h1>
+        <p class="sub" id="roundTitle"></p>
+      </div>
+      <div class="stats">
+        <div class="pill">النقاط: <strong id="score">0</strong></div>
+        <div class="pill">المحاولات المتبقية: <strong id="lives">5</strong></div>
+        <div class="pill">المكشوف: <strong id="foundCount">0/10</strong></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="row" style="margin-bottom: 10px;">
+        <select id="roundSelect" aria-label="اختر الجولة"></select>
+        <button class="secondary" type="button" id="revealBtn">كشف الباقي</button>
+      </div>
+
+      <form class="row" id="guessForm" autocomplete="off">
+        <input
+          id="guessInput"
+          type="text"
+          placeholder="اكتب تخمينك هنا..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          list="none"
+          inputmode="text"
+        />
+        <button class="success" type="submit">تخمين</button>
+      </form>
+
+      <div class="msg" id="message"></div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="footer-actions">
+      <button class="secondary" type="button" id="resetRoundBtn">إعادة الجولة</button>
+    </div>
+  </div>
+
+  <script>
+    // عدّل الجولات والإجابات هنا حسب نسختك بالضبط
+    const ROUNDS = [
+      {
+        title: "الجولة 1 — أشهر 10 أشياء في السهرة",
+        items: [
+          { label: "إجابة 1", points: 30, aliases: ["إجابة 1"] },
+          { label: "إجابة 2", points: 25, aliases: ["إجابة 2"] },
+          { label: "إجابة 3", points: 20, aliases: ["إجابة 3"] },
+          { label: "إجابة 4", points: 18, aliases: ["إجابة 4"] },
+          { label: "إجابة 5", points: 15, aliases: ["إجابة 5"] },
+          { label: "إجابة 6", points: 12, aliases: ["إجابة 6"] },
+          { label: "إجابة 7", points: 10, aliases: ["إجابة 7"] },
+          { label: "إجابة 8", points: 8,  aliases: ["إجابة 8"] },
+          { label: "إجابة 9", points: 6,  aliases: ["إجابة 9"] },
+          { label: "إجابة 10", points: 5, aliases: ["إجابة 10"] }
+        ]
+      }
+    ];
+
+    let roundIndex = 0;
+    let score = 0;
+    let lives = 5;
+    let found = new Set();
+
+    const roundSelect = document.getElementById("roundSelect");
+    const roundTitle = document.getElementById("roundTitle");
+    const scoreEl = document.getElementById("score");
+    const livesEl = document.getElementById("lives");
+    const foundCountEl = document.getElementById("foundCount");
+    const boardEl = document.getElementById("board");
+    const formEl = document.getElementById("guessForm");
+    const inputEl = document.getElementById("guessInput");
+    const msgEl = document.getElementById("message");
+
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/[\u064B-\u065F]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function initSelect() {
+      roundSelect.innerHTML = "";
+      ROUNDS.forEach((r, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = r.title;
+        roundSelect.appendChild(opt);
+      });
+    }
+
+    function setMessage(text, isError = false) {
+      msgEl.textContent = text;
+      msgEl.className = isError ? "msg err" : "msg";
+    }
+
+    function render() {
+      const round = ROUNDS[roundIndex];
+      roundTitle.textContent = round.title;
+      scoreEl.textContent = score;
+      livesEl.textContent = lives;
+      foundCountEl.textContent = `${found.size}/${round.items.length}`;
+
+      boardEl.innerHTML = "";
+      round.items.forEach((item, i) => {
+        const isFound = found.has(i);
+        const slot = document.createElement("div");
+        slot.className = `slot ${isFound ? "found" : ""}`;
+        slot.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="rank">${i + 1}</div>
+            <div class="answer">${isFound ? item.label : "••••••••••"}</div>
+          </div>
+          <div class="points">${isFound ? item.points + " نقطة" : "؟"}</div>
+        `;
+        boardEl.appendChild(slot);
+      });
+    }
+
+    function resetRound() {
+      lives = 5;
+      found = new Set();
+      setMessage("");
+      inputEl.value = "";
+      render();
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = inputEl.value.trim();
+      const norm = normalizeText(raw);
+      if (!norm) return;
+
+      const round = ROUNDS[roundIndex];
+      let matchedIndex = -1;
+
+      round.items.forEach((item, idx) => {
+        if (found.has(idx)) return;
+        const candidates = [item.label, ...(item.aliases || [])].map(normalizeText);
+        if (candidates.includes(norm)) {
+          matchedIndex = idx;
+        }
+      });
+
+      if (matchedIndex !== -1) {
+        const item = round.items[matchedIndex];
+        found.add(matchedIndex);
+        score += item.points;
+        setMessage(`صح! "${item.label}" (+${item.points})`);
+      } else {
+        lives = Math.max(0, lives - 1);
+        setMessage(`ما هي في القائمة: "${raw}"`, true);
+      }
+
+      inputEl.value = "";
+      render();
+    });
+
+    roundSelect.addEventListener("change", () => {
+      roundIndex = Number(roundSelect.value);
+      resetRound();
+    });
+
+    document.getElementById("resetRoundBtn").addEventListener("click", resetRound);
+
+    document.getElementById("revealBtn").addEventListener("click", () => {
+      const round = ROUNDS[roundIndex];
+      round.items.forEach((_, idx) => found.add(idx));
+      setMessage("تم كشف جميع الإجابات.");
+      render();
+    });
+
+    initSelect();
+    render();
+  </script>
+</body>
+</html>
